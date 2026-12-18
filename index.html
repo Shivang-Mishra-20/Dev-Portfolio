@@ -1521,21 +1521,21 @@
       const isReduced = () => motionQuery.matches;
       const isMobile = () => mobileQuery.matches;
 
-      // Theme switching & persistence
+      // Theme switching & persistence (default to light mode on first visit)
       const savedTheme = localStorage.getItem('shivang-theme');
-      const preferredDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const setTheme = (theme) => {
-        root.dataset.theme = theme;
-        localStorage.setItem('shivang-theme', theme);
+      const setTheme = (theme, persist = false) => {
+        const nextTheme = theme === 'dark' ? 'dark' : 'light';
+        root.dataset.theme = nextTheme;
+        if (persist) localStorage.setItem('shivang-theme', nextTheme);
         const toggle = document.querySelector('#theme-toggle');
-        const nextLabel = `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`;
+        const nextLabel = `Switch to ${nextTheme === 'dark' ? 'light' : 'dark'} theme`;
         toggle.setAttribute('aria-label', nextLabel);
         toggle.title = nextLabel;
-        if (themeMeta) themeMeta.setAttribute('content', theme === 'dark' ? '#161614' : '#f7f6f2');
+        if (themeMeta) themeMeta.setAttribute('content', nextTheme === 'dark' ? '#161614' : '#f7f6f2');
       };
-      setTheme(savedTheme || (preferredDark ? 'dark' : 'light'));
+      setTheme(savedTheme || 'light', false);
       document.querySelector('#theme-toggle').addEventListener('click', () => {
-        setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+        setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true);
       });
 
       // Mobile drawer
